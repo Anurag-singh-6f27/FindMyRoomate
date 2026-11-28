@@ -6,7 +6,8 @@
 
 ![Status](https://img.shields.io/badge/status-planning-blue)
 ![Stage](https://img.shields.io/badge/stage-pre--MVP-orange)
-![Launch City](https://img.shields.io/badge/launch%20city-Nagpur%2C%20India-green)
+![First Launch](https://img.shields.io/badge/first%20launch-Nagpur-green)
+![Vision](https://img.shields.io/badge/vision-across%20India%20and%20beyond-purple)
 ![Contributions](https://img.shields.io/badge/contributions-welcome-brightgreen)
 
 </div>
@@ -18,6 +19,7 @@
 - [The Problem](#-the-problem)
 - [Our Vision](#-our-vision)
 - [Who It's For](#-who-its-for)
+- [Where We're Starting](#-where-were-starting)
 - [How It Works](#-how-it-works)
 - [MVP Features](#-mvp-features)
 - [How Matching Works](#-how-matching-works)
@@ -31,7 +33,7 @@
 
 ## 😩 The Problem
 
-Every year, thousands of students, interns, fresh graduates and early-career professionals move to cities like **Nagpur** for education and work. Most can't afford an entire apartment alone, so they look for shared accommodation.
+Every year, thousands of students, interns, fresh graduates and early-career professionals move to new cities for education and work, from Nagpur and Pune to Indore, Hyderabad, Kota and Bengaluru. Most can't afford an entire apartment alone, so they look for shared accommodation.
 
 Today, that search happens through brokers, WhatsApp and Telegram groups, social media posts and generic property websites. A typical post looks like this:
 
@@ -52,7 +54,7 @@ That tells you almost nothing. The result:
 
 ## 🎯 Our Vision
 
-A single, unified web platform that **matches people on budget, location and lifestyle**, connects them with **verified properties**, and helps them **rent together**.
+A single, unified web platform that **matches people on budget, location and lifestyle**, connects them with **verified properties**, and helps them **rent together**, in any city where newcomers need a place to live.
 
 We're positioned as an intelligent flatmate-matching platform first, with property discovery and managed living as supporting layers over time.
 
@@ -61,7 +63,7 @@ We're positioned as an intelligent flatmate-matching platform first, with proper
 ## 👥 Who It's For
 
 **Primary users**
-Students (college and coaching) and early-career professionals, roughly **18 to 30**, relocating to Nagpur.
+Students (college and coaching) and early-career professionals, roughly **18 to 30**, relocating to a new city for study or work.
 
 **Secondary users**
 Property owners, PG operators and brokers with vacant beds or rooms.
@@ -73,6 +75,28 @@ Property owners, PG operators and brokers with vacant beds or rooms.
 | 🙋 **"I need a flatmate"** | Find someone compatible to share a place I already have or have found. |
 | 🔑 **"I need a flat"** | Find a suitable room or property within my budget and area. |
 | 🤝 **"I need both"** | Find compatible people and rent an entire apartment together. |
+
+---
+
+## 📍 Where We're Starting
+
+**Nagpur is our first city, not our only one.**
+
+The product is built around people and their needs, not around one location, so it is meant to work in any city. We are starting in Nagpur because a matching product is only useful when enough people in the same area are using it. Launching narrowly lets us:
+
+- Make sure every new user sees enough relevant profiles
+- Learn what actually makes matches succeed, with real users
+- Fine-tune the questionnaire and matching before scaling
+
+```
+   🟢 Now              🟡 Next                    🔵 Later
+   Nagpur       ──▶    Other student and    ──▶   Cities across India
+   (pilot + MVP)       employment hubs            and beyond
+                       (Pune, Indore, Hyderabad,
+                        Kota, Bengaluru...)
+```
+
+Expansion will follow evidence: once the Nagpur pilot shows that compatible people find each other and move in together, we take the same approach to the next city.
 
 ---
 
@@ -94,7 +118,7 @@ Property owners, PG operators and brokers with vacant beds or rooms.
 
 The MVP exists to answer one question:
 
-> **Will people in Nagpur fill out a short questionnaire, trust the matches they receive, connect with each other, and actually move in together?**
+> **Will people in our first city, Nagpur, fill out a short questionnaire, trust the matches they receive, connect with each other, and actually move in together?**
 
 Everything in the MVP serves that outcome. Anything that doesn't is deferred.
 
@@ -196,9 +220,9 @@ Each of these is a large project, and none of them tests whether matching works.
 |---|---|---|
 | **MVP** | *Prove matching works* | Questionnaire, profiles, matching, chat, simple listings, admin panel |
 | **v1.5** | *Strengthen the core* | **Group flatmate matching**, rent-splitting calculator, shared expense tracker, visit scheduling, email then WhatsApp notifications, mobile OTP login and ID verification, "was this a good match?" feedback loop |
-| **v2** | *Marketplace depth* | Map-based discovery, property comparison, reviews and ratings, owner and broker dashboards, featured listings, digital rental agreement records, Hindi and Marathi support, referral programme |
+| **v2** | *Marketplace depth* | Expansion to more cities (Pune, Indore, Hyderabad, Kota, Bengaluru), map-based discovery, property comparison, reviews and ratings, owner and broker dashboards, featured listings, digital rental agreement records, Hindi and Marathi support, referral programme |
 | **v3** | *Managed living* | Partner-managed properties, resident onboarding, rent invoicing and payments, maintenance requests, house rules, **vacancy backfill** with compatible replacements |
-| **v4** | *Intelligence and scale* | Rankings learned from real outcomes, AI-assisted profiles and support, fake-listing detection, expansion to Pune, Indore, Hyderabad, Kota and Bengaluru, native mobile apps |
+| **v4** | *Intelligence and scale* | Rankings learned from real outcomes, AI-assisted profiles and support, fake-listing detection, wider city expansion, native mobile apps |
 
 > **Note:** Managed housing is capital-intensive and operationally heavy. It will be attempted only after matching shows real traction, ideally through partnerships with existing PG and flat owners.
 
@@ -217,9 +241,9 @@ Each of these is a large project, and none of them tests whether matching works.
 | ⭐ **Successful placements** | **Did people actually move in together? (our north-star metric)** |
 
 ### Validate before we build
-Before building everything, we plan a **manual pilot**: collect 50 to 100 sign-ups through a simple form at a few Nagpur colleges and coaching hubs, match people by hand, and observe whether they connect and move in.
+Before building everything, we plan a **manual pilot**: collect 50 to 100 sign-ups through a simple form at a few colleges and coaching hubs in our first city (Nagpur), match people by hand, and observe whether they connect and move in.
 
-We'll also launch in **one or two localities and one user segment first**, so every new user sees enough relevant profiles.
+We'll also launch in **one or two localities and one user segment first**, so every new user sees enough relevant profiles, then expand city by city.
 
 ---
 
@@ -227,7 +251,7 @@ We'll also launch in **one or two localities and one user segment first**, so ev
 
 | Risk | How we're approaching it |
 |---|---|
-| **Cold start** | A matching product needs enough users in the same area, so we launch narrowly. |
+| **Cold start** | A matching product needs enough users in the same area, so we launch in one city first and expand only once it works. |
 | **Competition and habit** | Brokers, existing platforms and WhatsApp groups are entrenched. We compete on structure and compatibility. |
 | **Low repeat usage** | Users leave after finding a home, so we plan to earn per placement and from the supply side. |
 | **Trust and liability** | Verification will be honest about its limits, and we'll seek legal advice before handling money, documents or leases. |
@@ -277,6 +301,6 @@ This project is at the very beginning, which is the best time to shape it. Ideas
 
 **Compatible people. Verified places. One platform.** 🏡🤝
 
-*Built with ❤️ for newcomers to Nagpur and beyond.*
+*Built with ❤️ for newcomers to every city.*
 
 </div>
