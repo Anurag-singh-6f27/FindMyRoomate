@@ -1,0 +1,15 @@
+.city-select{position:relative}
+.city-select .city-input-wrap{position:relative}
+.city-select .city-input-wrap input{width:100%;padding:0 34px 0 34px}
+.city-select .city-input-wrap input:focus{outline:2px solid #c7d2fe;border-color:#4f46e5}
+.city-icon,.city-chevron{position:absolute;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none}
+.city-icon{left:11px}.city-chevron{right:11px}
+.city-list{position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;min-width:260px;max-height:280px;overflow-y:auto;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 16px 36px rgba(23,32,51,.14)}
+.city-group{padding:6px 10px 4px;font-size:11px;font-weight:700;color:#94a3b8}
+.city-empty{padding:12px 10px;font-size:13px;font-weight:500;color:#64748b}
+.city-option{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 10px;border-radius:8px;font-size:14px;font-weight:600;color:#172033;cursor:pointer}
+.city-option small{font-size:11px;font-weight:500;color:#94a3b8;white-space:nowrap}
+.city-option.is-active{background:#eef2ff}
+.city-option.is-selected{color:#4f46e5}
+.city-field{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700}
+@media (max-width:520px){.city-list{min-width:0}}

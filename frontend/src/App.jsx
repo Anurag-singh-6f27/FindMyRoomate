@@ -15,6 +15,10 @@ import SavedProfilesPage from './features/saved/SavedProfilesPage'
 import MyListingsPage from './features/listings/MyListingsPage'
 import { calculateCompatibility } from './utils/compatibility'
 import IdealFlatmatePage from './features/flatmates/IdealFlatmatePage'
+import AuthPage from './features/auth/AuthPage'
+import Brand from './components/Brand'
+import ProtectedRoute, { PublicOnlyRoute } from './components/ProtectedRoute'
+import { AuthProvider, useAuth } from './context/AuthContext'
 
 const flatmates = [
   { id: 1, name: 'Aarav Mehta', age: 26, role: 'Product Designer', city: 'Bangalore', budget: 18000, score: 96, food: 'Vegetarian', sleep: 'Early bird', cleanliness: 'Very organized', work: 'Working professional', roomType: 'Shared', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=85', tags: ['Early riser', 'Vegetarian', 'Non-smoker'] },
@@ -28,10 +32,6 @@ const rooms = [
   { id: 2, title: 'Modern Shared Flat', location: 'Koramangala, Bangalore', rent: 15000, deposit: 45000, rooms: 1, type: 'Flat', image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=85', amenities: ['Furnished', 'Wi-Fi', 'Gym'] },
   { id: 3, title: 'Calm Home near Koregaon Park', location: 'Koregaon Park, Pune', rent: 17000, deposit: 51000, rooms: 1, type: 'PG', image: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=85', amenities: ['Meals', 'Laundry', 'Security'] },
 ]
-
-function Brand({ light=false }) {
-  return <Link to="/" className={`brand ${light?'brand-light':''}`}><span className="brand-mark"><Home size={18}/></span><span>Smart Flatmate</span></Link>
-}
 
 function Modal({ open,title,onClose,children }) {
   if (!open) return null
@@ -55,21 +55,6 @@ function Landing() {
   </>
 }
 
-function AuthPage({ mode }) {
-  const navigate=useNavigate(); const [showPassword,setShowPassword]=useState(false); const [loading,setLoading]=useState(false)
-  const submit=e=>{e.preventDefault();setLoading(true);setTimeout(()=>{setLoading(false);if(mode==='login'||mode==='register'){localStorage.setItem('sf-demo-auth','true');navigate(mode==='register'?'/onboarding':'/dashboard');toast.success(mode==='register'?'Account created successfully':'Welcome back!')}else{navigate('/login');toast.success('Password reset instructions sent')}},700)}
-  const reset=mode==='forgot'||mode==='reset'
-  return <div className="auth-layout"><div className="auth-art"><Brand/><img src="https://images.unsplash.com/photo-1560185008-b033106af5c3?auto=format&fit=crop&w=900&q=85" alt="Modern shared apartment"/><blockquote>“The easiest way to find a place that feels like you.”</blockquote></div><div className="auth-panel"><div className="auth-box"><Brand/><h1>{mode==='login'?'Welcome back':mode==='register'?'Create your account':mode==='forgot'?'Reset your password':'Set a new password'}</h1><p className="muted">{mode==='login'?'Continue managing your shared home.':mode==='register'?'Join the smarter way to share a home.':'We’ll help you get back in.'}</p><form onSubmit={submit} className="auth-form">
-    {mode==='register'&&<label>Full name<input required placeholder="Yash Raut"/></label>}
-    {mode!=='reset'&&<label>Email address<input required type="email" placeholder="you@example.com"/></label>}
-    {mode==='register'&&<div className="form-grid"><label>Phone number<input required type="tel" placeholder="+91 98765 43210"/></label><label>City<select><option>Bangalore</option><option>Pune</option><option>Mumbai</option><option>Delhi</option></select></label></div>}
-    {mode!=='forgot'&&<label>Password<div className="password-input"><input required type={showPassword?'text':'password'} placeholder="Minimum 8 characters"/><button type="button" onClick={()=>setShowPassword(!showPassword)}>{showPassword?'Hide':'Show'}</button></div></label>}
-    {mode==='register'&&<label>Confirm password<div className="password-input"><input required type={showPassword?'text':'password'} placeholder="Repeat password"/></div></label>}
-    {mode==='login'&&<div className="form-row"><label className="check-label"><input type="checkbox"/> Remember me</label><Link to="/forgot-password">Forgot password?</Link></div>}
-    <button className="btn btn-primary btn-full" disabled={loading}>{loading?'Please wait...':reset?'Send reset link':mode==='login'?'Sign in':'Create account'}</button>
-  </form>{mode==='login'||mode==='register'?<p className="auth-switch">{mode==='login'?'New here?':'Already have an account?'} <Link to={mode==='login'?'/register':'/login'}>{mode==='login'?'Create an account':'Sign in'}</Link></p>:<Link className="auth-switch" to="/login">Back to login</Link>}</div></div></div>
-}
-
 function RoomCard({ room }) {
   const [saved,setSaved]=useState(false)
   return <article className="room-card"><div className="room-image"><img src={room.image} alt={room.title}/><button className="heart-btn" onClick={()=>setSaved(!saved)} aria-label="Save room"><Heart size={17} fill={saved?'#ef4444':'none'} color={saved?'#ef4444':'#64748b'}/></button></div><div className="room-body"><h3>{room.title}</h3><div className="room-location"><Compass size={13}/>{room.location}</div><div className="amenity-list">{room.amenities.map(a=><span key={a}>{a}</span>)}</div><div className="room-meta"><strong>₹{room.rent.toLocaleString()} <span>/ month</span></strong><Link className="text-link" to={`/rooms/${room.id}`}>View <ChevronRight size={14}/></Link></div></div></article>
@@ -78,12 +63,8 @@ function RoomCard({ room }) {
 function Layout({ children }) {
   const navigate=useNavigate();const [menu,setMenu]=useState(false);const [profile,setProfile]=useState(false)
   const items=[[Compass,'Find Flatmates','/flatmates'],[Heart,'Saved Profiles','/saved'],[Send,'Requests','/requests'],[Home,'Find Rooms','/rooms'],[BuildingIcon,'My Listings','/listings'],[Users,'My Flat','/my-flat'],[CircleDollarSign,'Expenses','/expenses'],[ClipboardCheck,'Tasks & Chores','/tasks'],[MessageCircle,'Messages','/messages'],[Bell,'Notifications','/notifications']]
-  const logout=()=>{localStorage.removeItem('sf-demo-auth');navigate('/login');toast.success('Logged out')}
-  return <div className="app-shell"><aside className={`sidebar ${menu?'open':''}`}><div className="sidebar-brand"><Brand/><button className="mobile-close" onClick={()=>setMenu(false)}><X size={18}/></button></div><nav>{[[Home,'Dashboard','/dashboard'],...items].map(([Icon,label,to])=><NavLink key={to} to={to} onClick={()=>setMenu(false)}><Icon size={18}/><span>{label}</span></NavLink>)}</nav><div className="sidebar-bottom"><NavLink to="/profile"><UserRound size={18}/><span>My Profile</span></NavLink><NavLink to="/settings"><SettingsIcon size={18}/><span>Settings</span></NavLink><button onClick={logout}><LogOut size={18}/><span>Logout</span></button></div></aside>{menu&&<div className="sidebar-overlay" onClick={()=>setMenu(false)}/>}<div className="app-main"><header className="topbar"><button className="mobile-menu" onClick={()=>setMenu(true)}><Menu size={20}/></button><div className="global-search"><Search size={16}/><input placeholder="Search flatmates, rooms or homes"/></div><div className="top-actions"><button className="icon-btn notification-btn" onClick={()=>navigate('/notifications')}><Bell size={18}/><span/></button><button className="profile-menu" onClick={()=>setProfile(!profile)}><img src={flatmates[0].image} alt="Yash Raut"/><span><strong>Yash Raut</strong><small>Flatmate</small></span><ChevronDown size={14}/></button>{profile&&<div className="profile-dropdown"><Link to="/profile" onClick={()=>setProfile(false)}>View profile</Link><Link to="/settings" onClick={()=>setProfile(false)}>Account settings</Link><button onClick={logout}>Logout</button></div>}</div></header><main className="page">{children}</main></div><nav className="mobile-bottom-nav"><NavLink to="/dashboard"><Home size={18}/><span>Home</span></NavLink><NavLink to="/flatmates"><Compass size={18}/><span>Flatmates</span></NavLink><NavLink to="/rooms"><BuildingIcon size={18}/><span>Rooms</span></NavLink><NavLink to="/messages"><MessageCircle size={18}/><span>Chats</span></NavLink><NavLink to="/profile"><UserRound size={18}/><span>Profile</span></NavLink></nav></div>
-}
-
-function Protected({ children }) {
-  return localStorage.getItem('sf-demo-auth')==='true'?children:<Navigate to="/login" replace/>
+  const {user,signOut}=useAuth();const logout=async()=>{await signOut();navigate('/login');toast.success('Logged out')}
+  return <div className="app-shell"><aside className={`sidebar ${menu?'open':''}`}><div className="sidebar-brand"><Brand/><button className="mobile-close" onClick={()=>setMenu(false)}><X size={18}/></button></div><nav>{[[Home,'Dashboard','/dashboard'],...items].map(([Icon,label,to])=><NavLink key={to} to={to} onClick={()=>setMenu(false)}><Icon size={18}/><span>{label}</span></NavLink>)}</nav><div className="sidebar-bottom"><NavLink to="/profile"><UserRound size={18}/><span>My Profile</span></NavLink><NavLink to="/settings"><SettingsIcon size={18}/><span>Settings</span></NavLink><button onClick={logout}><LogOut size={18}/><span>Logout</span></button></div></aside>{menu&&<div className="sidebar-overlay" onClick={()=>setMenu(false)}/>}<div className="app-main"><header className="topbar"><button className="mobile-menu" onClick={()=>setMenu(true)}><Menu size={20}/></button><div className="global-search"><Search size={16}/><input placeholder="Search flatmates, rooms or homes"/></div><div className="top-actions"><button className="icon-btn notification-btn" onClick={()=>navigate('/notifications')}><Bell size={18}/><span/></button><button className="profile-menu" onClick={()=>setProfile(!profile)}><img src={flatmates[0].image} alt={user?.fullName||'Profile'}/><span><strong>{user?.fullName||'Account'}</strong><small>{user?.role==='poster'?'Listing poster':'Flatmate'}</small></span><ChevronDown size={14}/></button>{profile&&<div className="profile-dropdown"><Link to="/profile" onClick={()=>setProfile(false)}>View profile</Link><Link to="/settings" onClick={()=>setProfile(false)}>Account settings</Link><button onClick={logout}>Logout</button></div>}</div></header><main className="page">{children}</main></div><nav className="mobile-bottom-nav"><NavLink to="/dashboard"><Home size={18}/><span>Home</span></NavLink><NavLink to="/flatmates"><Compass size={18}/><span>Flatmates</span></NavLink><NavLink to="/rooms"><BuildingIcon size={18}/><span>Rooms</span></NavLink><NavLink to="/messages"><MessageCircle size={18}/><span>Chats</span></NavLink><NavLink to="/profile"><UserRound size={18}/><span>Profile</span></NavLink></nav></div>
 }
 
 function PageTitle({ eyebrow,title,action }) {
@@ -91,9 +72,10 @@ function PageTitle({ eyebrow,title,action }) {
 }
 
 function Dashboard() {
+  const {user}=useAuth();const hour=new Date().getHours();const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';const firstName=(user?.fullName||'there').split(' ')[0]
   const monthData=[{m:'May',v:18},{m:'Jun',v:24},{m:'Jul',v:21},{m:'Aug',v:29},{m:'Sep',v:26},{m:'Oct',v:31}]
   const stats=[['Monthly Rent','₹18,000','Due 05 Nov',IndianRupee],['Shared Expenses','₹6,840','This month',CircleDollarSign],['Pending Payments','₹2,120','2 payments',Clock3],['Completed Tasks','8','This week',CheckCircle2]]
-  return <><PageTitle eyebrow="Monday, 4 November" title="Good evening, Yash!" action={<div className="quick-actions"><Link className="btn btn-secondary" to="/flatmates">Find flatmate</Link><Link className="btn btn-secondary" to="/rooms">Find room</Link><Link className="btn btn-secondary" to="/listings">List my room</Link><Link className="btn btn-primary" to="/expenses"><Plus size={16}/>Add expense</Link></div>}/><div className="quick-action-mobile"><Link className="btn btn-secondary" to="/flatmates">Find flatmate</Link><Link className="btn btn-secondary" to="/rooms">Find room</Link><Link className="btn btn-secondary" to="/listings">List room</Link></div><div className="summary-grid">{stats.map(([label,value,note,Icon])=><article className="summary-card" key={label}><div className="summary-icon"><Icon size={19}/></div><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}</div><div className="dashboard-grid"><section className="panel"><div className="panel-head"><div><span className="section-kicker">Overview</span><h3>Spending trend</h3></div><button className="filter-btn">Last 6 months <ChevronDown size={13}/></button></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={monthData}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7"/><XAxis dataKey="m" axisLine={false} tickLine={false}/><YAxis axisLine={false} tickLine={false}/><Tooltip/><Bar dataKey="v" fill="#4f46e5" radius={[7,7,0,0]}/></BarChart></ResponsiveContainer></div></section><section className="panel"><div className="panel-head"><div><span className="section-kicker">Today</span><h3>Upcoming</h3></div></div><div className="upcoming"><div><span className="date-box">05<small>NOV</small></span><div><strong>Internet bill</strong><small>Due · ₹1,200</small></div><strong className="amount">₹600</strong></div><div><span className="date-box orange">07<small>NOV</small></span><div><strong>Monthly rent</strong><small>Due · ₹18,000</small></div><strong className="amount">₹6,000</strong></div></div></section></div><div className="dashboard-grid lower"><section className="panel"><div className="panel-head"><div><span className="section-kicker">For you</span><h3>Recommended flatmates</h3></div><Link className="text-link" to="/flatmates">View all <ChevronRight size={14}/></Link></div><div className="mini-profile-grid">{flatmates.slice(0,3).map(f=><article key={f.id}><img src={f.image} alt={f.name}/><div><strong>{f.name}</strong><small>{f.role}</small></div><span>{f.score}%</span></article>)}</div></section><section className="panel"><div className="panel-head"><div><span className="section-kicker">Household</span><h3>Pending chores</h3></div><Link className="text-link" to="/tasks">View all <ChevronRight size={14}/></Link></div><div className="task-list"><div><span className="task-dot purple"/><div><strong>Clean common kitchen</strong><small>Assigned to Aarav · Today</small></div><span className="priority">High</span></div><div><span className="task-dot amber"/><div><strong>Buy grocery supplies</strong><small>Assigned to Saanvi · Tomorrow</small></div><span className="priority medium">Medium</span></div></div></section></div></>
+  return <><PageTitle eyebrow="Monday, 4 November" title={`${greeting}, ${firstName}!`} action={<div className="quick-actions"><Link className="btn btn-secondary" to="/flatmates">Find flatmate</Link><Link className="btn btn-secondary" to="/rooms">Find room</Link><Link className="btn btn-secondary" to="/listings">List my room</Link><Link className="btn btn-primary" to="/expenses"><Plus size={16}/>Add expense</Link></div>}/><div className="quick-action-mobile"><Link className="btn btn-secondary" to="/flatmates">Find flatmate</Link><Link className="btn btn-secondary" to="/rooms">Find room</Link><Link className="btn btn-secondary" to="/listings">List room</Link></div><div className="summary-grid">{stats.map(([label,value,note,Icon])=><article className="summary-card" key={label}><div className="summary-icon"><Icon size={19}/></div><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}</div><div className="dashboard-grid"><section className="panel"><div className="panel-head"><div><span className="section-kicker">Overview</span><h3>Spending trend</h3></div><button className="filter-btn">Last 6 months <ChevronDown size={13}/></button></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={monthData}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7"/><XAxis dataKey="m" axisLine={false} tickLine={false}/><YAxis axisLine={false} tickLine={false}/><Tooltip/><Bar dataKey="v" fill="#4f46e5" radius={[7,7,0,0]}/></BarChart></ResponsiveContainer></div></section><section className="panel"><div className="panel-head"><div><span className="section-kicker">Today</span><h3>Upcoming</h3></div></div><div className="upcoming"><div><span className="date-box">05<small>NOV</small></span><div><strong>Internet bill</strong><small>Due · ₹1,200</small></div><strong className="amount">₹600</strong></div><div><span className="date-box orange">07<small>NOV</small></span><div><strong>Monthly rent</strong><small>Due · ₹18,000</small></div><strong className="amount">₹6,000</strong></div></div></section></div><div className="dashboard-grid lower"><section className="panel"><div className="panel-head"><div><span className="section-kicker">For you</span><h3>Recommended flatmates</h3></div><Link className="text-link" to="/flatmates">View all <ChevronRight size={14}/></Link></div><div className="mini-profile-grid">{flatmates.slice(0,3).map(f=><article key={f.id}><img src={f.image} alt={f.name}/><div><strong>{f.name}</strong><small>{f.role}</small></div><span>{f.score}%</span></article>)}</div></section><section className="panel"><div className="panel-head"><div><span className="section-kicker">Household</span><h3>Pending chores</h3></div><Link className="text-link" to="/tasks">View all <ChevronRight size={14}/></Link></div><div className="task-list"><div><span className="task-dot purple"/><div><strong>Clean common kitchen</strong><small>Assigned to Aarav · Today</small></div><span className="priority">High</span></div><div><span className="task-dot amber"/><div><strong>Buy grocery supplies</strong><small>Assigned to Saanvi · Tomorrow</small></div><span className="priority medium">Medium</span></div></div></section></div></>
 }
 
 function Flatmates() {
@@ -169,8 +151,9 @@ function Notifications() {
 }
 
 function Profile() {
+  const {user}=useAuth()
   const [saved,setSaved]=useState(false)
-  return <><PageTitle eyebrow="Account" title="My profile" action={<button className="btn btn-primary" onClick={()=>{setSaved(true);setTimeout(()=>setSaved(false),2000);toast.success('Profile changes saved')}}>{saved?<><Check size={16}/>Saved</>:<><Pencil size={16}/>Save changes</>}</button>}/><div className="profile-settings-grid"><aside className="panel profile-side"><div className="profile-photo-editor"><img src={flatmates[0].image} alt="Yash Raut"/><button><Camera size={15}/></button></div>  <h2>Yash Raut</h2><p>Product Designer</p><div className="verification-row"><span><CheckCircle2 size={14}/>Email verified</span><span><ShieldCheck size={14}/>Profile verified</span></div><div className="profile-completion"><div><span>Profile strength</span><strong>92%</strong></div><progress value="92" max="100"/></div></aside><section className="panel profile-form"><h3>Personal information</h3><div className="form-grid"><label>Full name<input defaultValue="Yash Raut"/></label><label>Email<input type="email" defaultValue="yash@example.com"/></label><label>Phone number<input defaultValue="+91 98765 43210"/></label><label>City<select defaultValue="Bangalore"><option>Bangalore</option><option>Pune</option><option>Mumbai</option></select></label></div><h3>Accommodation preferences</h3><div className="form-grid"><label>Monthly budget<select><option>₹15,000 – ₹20,000</option></select></label><label>Move-in date<input type="date" defaultValue="2026-11-15"/></label></div></section></div></>
+  return <><PageTitle eyebrow="Account" title="My profile" action={<button className="btn btn-primary" onClick={()=>{setSaved(true);setTimeout(()=>setSaved(false),2000);toast.success('Profile changes saved')}}>{saved?<><Check size={16}/>Saved</>:<><Pencil size={16}/>Save changes</>}</button>}/><div className="profile-settings-grid"><aside className="panel profile-side"><div className="profile-photo-editor"><img src={flatmates[0].image} alt={user?.fullName||"Profile"}/><button><Camera size={15}/></button></div>  <h2>{user?.fullName}</h2><p>Product Designer</p><div className="verification-row"><span><CheckCircle2 size={14}/>Email verified</span><span><ShieldCheck size={14}/>Profile verified</span></div><div className="profile-completion"><div><span>Profile strength</span><strong>92%</strong></div><progress value="92" max="100"/></div></aside><section className="panel profile-form"><h3>Personal information</h3><div className="form-grid"><label>Full name<input defaultValue={user?.fullName}/></label><label>Email<input type="email" defaultValue={user?.email} readOnly/></label><label>Phone number<input defaultValue={user?.phone}/></label><label>City<select defaultValue="Bangalore"><option>Bangalore</option><option>Pune</option><option>Mumbai</option></select></label></div><h3>Accommodation preferences</h3><div className="form-grid"><label>Monthly budget<select><option>₹15,000 – ₹20,000</option></select></label><label>Move-in date<input type="date" defaultValue="2026-11-15"/></label></div></section></div></>
 }
 
 function Settings() {
@@ -180,31 +163,31 @@ function Settings() {
 }
 
 function App() {
-  return <BrowserRouter><Toaster position="top-right" richColors/><Routes>
+  return <BrowserRouter><AuthProvider><Toaster position="top-right" richColors/><Routes>
     <Route path="/" element={<Landing/>}/>
-    <Route path="/login" element={<AuthPage mode="login"/>}/>
-    <Route path="/register" element={<AuthPage mode="register"/>}/>
+    <Route path="/login" element={<PublicOnlyRoute><AuthPage mode="login"/></PublicOnlyRoute>}/>
+    <Route path="/register" element={<PublicOnlyRoute><AuthPage mode="register"/></PublicOnlyRoute>}/>
     <Route path="/forgot-password" element={<AuthPage mode="forgot"/>}/>
     <Route path="/reset-password" element={<AuthPage mode="reset"/>}/>
-    <Route path="/onboarding" element={<OnboardingWizard/>}/>
-    <Route path="/dashboard" element={<Protected><Layout><Dashboard/></Layout></Protected>}/>
-    <Route path="/flatmates" element={<Layout><Flatmates/></Layout>}/>
-    <Route path="/find-ideal-flatmate" element={<Layout><IdealFlatmatePage/></Layout>}/>
-    <Route path="/flatmates/:id" element={<Layout><FlatmateProfile/></Layout>}/>
-    <Route path="/saved" element={<Layout><SavedProfilesPage/></Layout>}/>
-    <Route path="/requests" element={<Layout><RequestsPage/></Layout>}/>
-    <Route path="/rooms" element={<Layout><Rooms/></Layout>}/>
-    <Route path="/rooms/:id" element={<Layout><RoomDetail/></Layout>}/>
-    <Route path="/listings" element={<Layout><MyListingsPage/></Layout>}/>
-    <Route path="/my-flat" element={<Layout><MyFlat/></Layout>}/>
-    <Route path="/expenses" element={<Layout><Expenses/></Layout>}/>
-    <Route path="/tasks" element={<Layout><Tasks/></Layout>}/>
-    <Route path="/messages" element={<Layout><Messages/></Layout>}/>
-    <Route path="/notifications" element={<Layout><Notifications/></Layout>}/>
-    <Route path="/profile" element={<Layout><Profile/></Layout>}/>
-    <Route path="/settings" element={<Layout><Settings/></Layout>}/>
+    <Route path="/onboarding" element={<ProtectedRoute><OnboardingWizard/></ProtectedRoute>}/>
+    <Route path="/dashboard" element={<ProtectedRoute><Layout><Dashboard/></Layout></ProtectedRoute>}/>
+    <Route path="/flatmates" element={<ProtectedRoute><Layout><Flatmates/></Layout></ProtectedRoute>}/>
+    <Route path="/find-ideal-flatmate" element={<ProtectedRoute><Layout><IdealFlatmatePage/></Layout></ProtectedRoute>}/>
+    <Route path="/flatmates/:id" element={<ProtectedRoute><Layout><FlatmateProfile/></Layout></ProtectedRoute>}/>
+    <Route path="/saved" element={<ProtectedRoute><Layout><SavedProfilesPage/></Layout></ProtectedRoute>}/>
+    <Route path="/requests" element={<ProtectedRoute><Layout><RequestsPage/></Layout></ProtectedRoute>}/>
+    <Route path="/rooms" element={<ProtectedRoute><Layout><Rooms/></Layout></ProtectedRoute>}/>
+    <Route path="/rooms/:id" element={<ProtectedRoute><Layout><RoomDetail/></Layout></ProtectedRoute>}/>
+    <Route path="/listings" element={<ProtectedRoute roles={['poster','admin']}><Layout><MyListingsPage/></Layout></ProtectedRoute>}/>
+    <Route path="/my-flat" element={<ProtectedRoute><Layout><MyFlat/></Layout></ProtectedRoute>}/>
+    <Route path="/expenses" element={<ProtectedRoute><Layout><Expenses/></Layout></ProtectedRoute>}/>
+    <Route path="/tasks" element={<ProtectedRoute><Layout><Tasks/></Layout></ProtectedRoute>}/>
+    <Route path="/messages" element={<ProtectedRoute><Layout><Messages/></Layout></ProtectedRoute>}/>
+    <Route path="/notifications" element={<ProtectedRoute><Layout><Notifications/></Layout></ProtectedRoute>}/>
+    <Route path="/profile" element={<ProtectedRoute><Layout><Profile/></Layout></ProtectedRoute>}/>
+    <Route path="/settings" element={<ProtectedRoute><Layout><Settings/></Layout></ProtectedRoute>}/>
     <Route path="*" element={<Navigate to="/" replace/>}/>
-  </Routes></BrowserRouter>
+  </Routes></AuthProvider></BrowserRouter>
 }
 
 export default App
