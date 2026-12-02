@@ -1,4 +1,5 @@
 export const endpoints = Object.freeze({
+  questionnaire: { get: '/questionnaire', status: '/questionnaire/status', save: '/questionnaire/answers', photo: '/profile/photo' },
   auth: { login: '/auth/login', register: '/auth/register', logout: '/auth/logout', me: '/auth/me', forgot: '/auth/forgot-password', reset: '/auth/reset-password', changePassword: '/auth/change-password' },
   profiles: { me: '/profiles/me', update: '/profiles/me', preferences: '/preferences/me' },
   flatmates: { search: '/flatmates/search', compatibility: '/flatmates/compatibility' },

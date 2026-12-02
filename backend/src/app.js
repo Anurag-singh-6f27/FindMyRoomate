@@ -10,8 +10,11 @@ import routes from './routes/index.js'
 const app = express()
 if (env.isProd) app.set('trust proxy', 1) // correct client IPs behind a proxy (needed for rate limiting)
 
-app.use(helmet())
+// same-site lets the React app (another port/subdomain of the same site) display images from this API
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }))
 app.use(cors({ origin: env.frontendUrl, credentials: true }))
+// photo uploads are base64 JSON, so that one route gets a larger limit (must come BEFORE the global parser)
+app.use('/api/profile/photo', express.json({ limit: '700kb' }))
 app.use(express.json({ limit: '50kb' }))
 app.use(cookieParser())
 
@@ -27,6 +30,7 @@ app.use((err, _req, res, _next) => {
   }
   if (err instanceof AppError) return res.status(err.status).json({ message: err.message })
   if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'Invalid JSON' })
+  if (err.type === 'entity.too.large') return res.status(413).json({ message: 'That upload is too large.' })
   console.error(err)
   res.status(500).json({ message: 'Something went wrong. Please try again.' })
 })

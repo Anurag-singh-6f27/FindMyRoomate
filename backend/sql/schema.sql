@@ -36,3 +36,22 @@ alter table public.app_users             enable row level security;
 alter table public.password_reset_tokens enable row level security;
 revoke all on public.app_users             from anon, authenticated;
 revoke all on public.password_reset_tokens from anon, authenticated;
+
+-- ============ Questionnaire (safe to re-run) ============
+create table if not exists public.questionnaire_answers (
+  user_id     uuid primary key references public.app_users(id) on delete cascade,
+  answers     jsonb not null default '{}',     -- { question_id: answer }
+  updated_at  timestamptz not null default now()
+);
+
+create table if not exists public.profile_photos (
+  user_id     uuid primary key references public.app_users(id) on delete cascade,
+  mime        text not null check (mime in ('image/jpeg','image/png','image/webp')),
+  data        bytea not null,
+  updated_at  timestamptz not null default now()
+);
+
+alter table public.questionnaire_answers enable row level security;
+alter table public.profile_photos        enable row level security;
+revoke all on public.questionnaire_answers from anon, authenticated;
+revoke all on public.profile_photos        from anon, authenticated;

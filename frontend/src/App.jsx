@@ -9,7 +9,8 @@ import {
   UserRound, Users, X
 } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import OnboardingWizard from './features/onboarding/OnboardingWizard'
+import QuestionnairePage from './features/questionnaire/QuestionnairePage'
+import ProfileNudge from './features/questionnaire/ProfileNudge'
 import RequestsPage from './features/requests/RequestsPage'
 import SavedProfilesPage from './features/saved/SavedProfilesPage'
 import MyListingsPage from './features/listings/MyListingsPage'
@@ -75,7 +76,7 @@ function Dashboard() {
   const {user}=useAuth();const hour=new Date().getHours();const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';const firstName=(user?.fullName||'there').split(' ')[0]
   const monthData=[{m:'May',v:18},{m:'Jun',v:24},{m:'Jul',v:21},{m:'Aug',v:29},{m:'Sep',v:26},{m:'Oct',v:31}]
   const stats=[['Monthly Rent','₹18,000','Due 05 Nov',IndianRupee],['Shared Expenses','₹6,840','This month',CircleDollarSign],['Pending Payments','₹2,120','2 payments',Clock3],['Completed Tasks','8','This week',CheckCircle2]]
-  return <><PageTitle eyebrow="Monday, 4 November" title={`${greeting}, ${firstName}!`} action={<div className="quick-actions"><Link className="btn btn-secondary" to="/flatmates">Find flatmate</Link><Link className="btn btn-secondary" to="/rooms">Find room</Link><Link className="btn btn-secondary" to="/listings">List my room</Link><Link className="btn btn-primary" to="/expenses"><Plus size={16}/>Add expense</Link></div>}/><div className="quick-action-mobile"><Link className="btn btn-secondary" to="/flatmates">Find flatmate</Link><Link className="btn btn-secondary" to="/rooms">Find room</Link><Link className="btn btn-secondary" to="/listings">List room</Link></div><div className="summary-grid">{stats.map(([label,value,note,Icon])=><article className="summary-card" key={label}><div className="summary-icon"><Icon size={19}/></div><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}</div><div className="dashboard-grid"><section className="panel"><div className="panel-head"><div><span className="section-kicker">Overview</span><h3>Spending trend</h3></div><button className="filter-btn">Last 6 months <ChevronDown size={13}/></button></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={monthData}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7"/><XAxis dataKey="m" axisLine={false} tickLine={false}/><YAxis axisLine={false} tickLine={false}/><Tooltip/><Bar dataKey="v" fill="#4f46e5" radius={[7,7,0,0]}/></BarChart></ResponsiveContainer></div></section><section className="panel"><div className="panel-head"><div><span className="section-kicker">Today</span><h3>Upcoming</h3></div></div><div className="upcoming"><div><span className="date-box">05<small>NOV</small></span><div><strong>Internet bill</strong><small>Due · ₹1,200</small></div><strong className="amount">₹600</strong></div><div><span className="date-box orange">07<small>NOV</small></span><div><strong>Monthly rent</strong><small>Due · ₹18,000</small></div><strong className="amount">₹6,000</strong></div></div></section></div><div className="dashboard-grid lower"><section className="panel"><div className="panel-head"><div><span className="section-kicker">For you</span><h3>Recommended flatmates</h3></div><Link className="text-link" to="/flatmates">View all <ChevronRight size={14}/></Link></div><div className="mini-profile-grid">{flatmates.slice(0,3).map(f=><article key={f.id}><img src={f.image} alt={f.name}/><div><strong>{f.name}</strong><small>{f.role}</small></div><span>{f.score}%</span></article>)}</div></section><section className="panel"><div className="panel-head"><div><span className="section-kicker">Household</span><h3>Pending chores</h3></div><Link className="text-link" to="/tasks">View all <ChevronRight size={14}/></Link></div><div className="task-list"><div><span className="task-dot purple"/><div><strong>Clean common kitchen</strong><small>Assigned to Aarav · Today</small></div><span className="priority">High</span></div><div><span className="task-dot amber"/><div><strong>Buy grocery supplies</strong><small>Assigned to Saanvi · Tomorrow</small></div><span className="priority medium">Medium</span></div></div></section></div></>
+  return <><PageTitle eyebrow="Monday, 4 November" title={`${greeting}, ${firstName}!`} action={<div className="quick-actions"><Link className="btn btn-secondary" to="/flatmates">Find flatmate</Link><Link className="btn btn-secondary" to="/rooms">Find room</Link><Link className="btn btn-secondary" to="/listings">List my room</Link><Link className="btn btn-primary" to="/expenses"><Plus size={16}/>Add expense</Link></div>}/><ProfileNudge/><div className="quick-action-mobile"><Link className="btn btn-secondary" to="/flatmates">Find flatmate</Link><Link className="btn btn-secondary" to="/rooms">Find room</Link><Link className="btn btn-secondary" to="/listings">List room</Link></div><div className="summary-grid">{stats.map(([label,value,note,Icon])=><article className="summary-card" key={label}><div className="summary-icon"><Icon size={19}/></div><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}</div><div className="dashboard-grid"><section className="panel"><div className="panel-head"><div><span className="section-kicker">Overview</span><h3>Spending trend</h3></div><button className="filter-btn">Last 6 months <ChevronDown size={13}/></button></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={monthData}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7"/><XAxis dataKey="m" axisLine={false} tickLine={false}/><YAxis axisLine={false} tickLine={false}/><Tooltip/><Bar dataKey="v" fill="#4f46e5" radius={[7,7,0,0]}/></BarChart></ResponsiveContainer></div></section><section className="panel"><div className="panel-head"><div><span className="section-kicker">Today</span><h3>Upcoming</h3></div></div><div className="upcoming"><div><span className="date-box">05<small>NOV</small></span><div><strong>Internet bill</strong><small>Due · ₹1,200</small></div><strong className="amount">₹600</strong></div><div><span className="date-box orange">07<small>NOV</small></span><div><strong>Monthly rent</strong><small>Due · ₹18,000</small></div><strong className="amount">₹6,000</strong></div></div></section></div><div className="dashboard-grid lower"><section className="panel"><div className="panel-head"><div><span className="section-kicker">For you</span><h3>Recommended flatmates</h3></div><Link className="text-link" to="/flatmates">View all <ChevronRight size={14}/></Link></div><div className="mini-profile-grid">{flatmates.slice(0,3).map(f=><article key={f.id}><img src={f.image} alt={f.name}/><div><strong>{f.name}</strong><small>{f.role}</small></div><span>{f.score}%</span></article>)}</div></section><section className="panel"><div className="panel-head"><div><span className="section-kicker">Household</span><h3>Pending chores</h3></div><Link className="text-link" to="/tasks">View all <ChevronRight size={14}/></Link></div><div className="task-list"><div><span className="task-dot purple"/><div><strong>Clean common kitchen</strong><small>Assigned to Aarav · Today</small></div><span className="priority">High</span></div><div><span className="task-dot amber"/><div><strong>Buy grocery supplies</strong><small>Assigned to Saanvi · Tomorrow</small></div><span className="priority medium">Medium</span></div></div></section></div></>
 }
 
 function Flatmates() {
@@ -169,23 +170,25 @@ function App() {
     <Route path="/register" element={<PublicOnlyRoute><AuthPage mode="register"/></PublicOnlyRoute>}/>
     <Route path="/forgot-password" element={<AuthPage mode="forgot"/>}/>
     <Route path="/reset-password" element={<AuthPage mode="reset"/>}/>
-    <Route path="/onboarding" element={<ProtectedRoute><OnboardingWizard/></ProtectedRoute>}/>
-    <Route path="/dashboard" element={<ProtectedRoute><Layout><Dashboard/></Layout></ProtectedRoute>}/>
-    <Route path="/flatmates" element={<ProtectedRoute><Layout><Flatmates/></Layout></ProtectedRoute>}/>
-    <Route path="/find-ideal-flatmate" element={<ProtectedRoute><Layout><IdealFlatmatePage/></Layout></ProtectedRoute>}/>
-    <Route path="/flatmates/:id" element={<ProtectedRoute><Layout><FlatmateProfile/></Layout></ProtectedRoute>}/>
-    <Route path="/saved" element={<ProtectedRoute><Layout><SavedProfilesPage/></Layout></ProtectedRoute>}/>
-    <Route path="/requests" element={<ProtectedRoute><Layout><RequestsPage/></Layout></ProtectedRoute>}/>
-    <Route path="/rooms" element={<ProtectedRoute><Layout><Rooms/></Layout></ProtectedRoute>}/>
-    <Route path="/rooms/:id" element={<ProtectedRoute><Layout><RoomDetail/></Layout></ProtectedRoute>}/>
+    <Route path="/onboarding" element={<ProtectedRoute><QuestionnairePage stage="stage1"/></ProtectedRoute>}/>
+    <Route path="/complete-profile" element={<ProtectedRoute><QuestionnairePage stage="groupA"/></ProtectedRoute>}/>
+    <Route path="/deepen-profile" element={<ProtectedRoute><QuestionnairePage stage="groupB"/></ProtectedRoute>}/>
+    <Route path="/dashboard" element={<ProtectedRoute require="stage1"><Layout><Dashboard/></Layout></ProtectedRoute>}/>
+    <Route path="/flatmates" element={<ProtectedRoute require="groupA"><Layout><Flatmates/></Layout></ProtectedRoute>}/>
+    <Route path="/find-ideal-flatmate" element={<ProtectedRoute require="groupA"><Layout><IdealFlatmatePage/></Layout></ProtectedRoute>}/>
+    <Route path="/flatmates/:id" element={<ProtectedRoute require="groupA"><Layout><FlatmateProfile/></Layout></ProtectedRoute>}/>
+    <Route path="/saved" element={<ProtectedRoute require="stage1"><Layout><SavedProfilesPage/></Layout></ProtectedRoute>}/>
+    <Route path="/requests" element={<ProtectedRoute require="stage1"><Layout><RequestsPage/></Layout></ProtectedRoute>}/>
+    <Route path="/rooms" element={<ProtectedRoute require="stage1"><Layout><Rooms/></Layout></ProtectedRoute>}/>
+    <Route path="/rooms/:id" element={<ProtectedRoute require="stage1"><Layout><RoomDetail/></Layout></ProtectedRoute>}/>
     <Route path="/listings" element={<ProtectedRoute roles={['poster','admin']}><Layout><MyListingsPage/></Layout></ProtectedRoute>}/>
-    <Route path="/my-flat" element={<ProtectedRoute><Layout><MyFlat/></Layout></ProtectedRoute>}/>
-    <Route path="/expenses" element={<ProtectedRoute><Layout><Expenses/></Layout></ProtectedRoute>}/>
-    <Route path="/tasks" element={<ProtectedRoute><Layout><Tasks/></Layout></ProtectedRoute>}/>
-    <Route path="/messages" element={<ProtectedRoute><Layout><Messages/></Layout></ProtectedRoute>}/>
-    <Route path="/notifications" element={<ProtectedRoute><Layout><Notifications/></Layout></ProtectedRoute>}/>
-    <Route path="/profile" element={<ProtectedRoute><Layout><Profile/></Layout></ProtectedRoute>}/>
-    <Route path="/settings" element={<ProtectedRoute><Layout><Settings/></Layout></ProtectedRoute>}/>
+    <Route path="/my-flat" element={<ProtectedRoute require="stage1"><Layout><MyFlat/></Layout></ProtectedRoute>}/>
+    <Route path="/expenses" element={<ProtectedRoute require="stage1"><Layout><Expenses/></Layout></ProtectedRoute>}/>
+    <Route path="/tasks" element={<ProtectedRoute require="stage1"><Layout><Tasks/></Layout></ProtectedRoute>}/>
+    <Route path="/messages" element={<ProtectedRoute require="stage1"><Layout><Messages/></Layout></ProtectedRoute>}/>
+    <Route path="/notifications" element={<ProtectedRoute require="stage1"><Layout><Notifications/></Layout></ProtectedRoute>}/>
+    <Route path="/profile" element={<ProtectedRoute require="stage1"><Layout><Profile/></Layout></ProtectedRoute>}/>
+    <Route path="/settings" element={<ProtectedRoute require="stage1"><Layout><Settings/></Layout></ProtectedRoute>}/>
     <Route path="*" element={<Navigate to="/" replace/>}/>
   </Routes></AuthProvider></BrowserRouter>
 }

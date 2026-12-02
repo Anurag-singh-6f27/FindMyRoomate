@@ -18,7 +18,10 @@ export function AuthProvider({ children }) {
   const signUp = useCallback(async data => { const u = await authService.register(data); setUser(u); return u }, [])
   const signOut = useCallback(async () => { try { await authService.logout() } finally { setUser(null) } }, [])
 
-  const value = useMemo(() => ({ user, loading, isAuthenticated: !!user, signIn, signUp, signOut }), [user, loading, signIn, signUp, signOut])
+  // called after saving answers so route guards and the dashboard nudge see the new completion status
+  const setOnboarding = useCallback(onboarding => setUser(u => (u ? { ...u, onboarding } : u)), [])
+
+  const value = useMemo(() => ({ user, loading, isAuthenticated: !!user, signIn, signUp, signOut, setOnboarding }), [user, loading, signIn, signUp, signOut, setOnboarding])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
