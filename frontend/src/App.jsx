@@ -16,10 +16,10 @@ import SavedProfilesPage from './features/saved/SavedProfilesPage'
 import MyListingsPage from './features/listings/MyListingsPage'
 import { calculateCompatibility } from './utils/compatibility'
 import IdealFlatmatePage from './features/flatmates/IdealFlatmatePage'
-import AuthPage from './features/auth/AuthPage'
+import { AuthRoute } from './features/auth/AuthPage'
 import Brand from './components/Brand'
 import LandingPage from './features/landing/LandingPage'
-import ProtectedRoute, { PublicOnlyRoute } from './components/ProtectedRoute'
+import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import AppShell from './components/layout/AppShell'
 import MoreMenu from './components/layout/MoreMenu'
@@ -188,10 +188,9 @@ function Settings() {
 function App() {
   return <BrowserRouter><AuthProvider><Toaster position="top-right" richColors/><Routes>
     <Route path="/" element={<LandingPage flatmates={flatmates} rooms={rooms}/>}/>
-    <Route path="/login" element={<PublicOnlyRoute><AuthPage mode="login"/></PublicOnlyRoute>}/>
-    <Route path="/register" element={<PublicOnlyRoute><AuthPage mode="register"/></PublicOnlyRoute>}/>
-    <Route path="/forgot-password" element={<AuthPage mode="forgot"/>}/>
-    <Route path="/reset-password" element={<AuthPage mode="reset"/>}/>
+    <Route element={<AuthRoute flatmates={flatmates} rooms={rooms}/>}>
+      <Route path="/login" element={null}/><Route path="/register" element={null}/><Route path="/forgot-password" element={null}/><Route path="/reset-password" element={null}/>
+    </Route>
     <Route path="/onboarding" element={<ProtectedRoute><QuestionnairePage stage="stage1"/></ProtectedRoute>}/>
     <Route path="/complete-profile" element={<ProtectedRoute><QuestionnairePage stage="groupA"/></ProtectedRoute>}/>
     <Route path="/deepen-profile" element={<ProtectedRoute><QuestionnairePage stage="groupB"/></ProtectedRoute>}/>
