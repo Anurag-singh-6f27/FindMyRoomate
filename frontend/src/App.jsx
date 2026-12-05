@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { Toaster, toast } from 'sonner'
 import {
-  ArrowRight, ArrowUpRight, Bath, BarChart3, BedDouble, Building2 as BuildingIcon, CalendarDays, Camera, Check, CheckCircle2, ChevronDown,
+  ArrowRight, Bath, BarChart3, BedDouble, Building2 as BuildingIcon, CalendarDays, Camera, Check, CheckCircle2, ChevronDown,
   ChevronRight, CircleDollarSign, ClipboardCheck, Clock3, Compass, Heart, Home,
   IndianRupee, KeyRound, Pencil, Plus, Bell,
-  Search, Send, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Trash2,
+  Search, Send, Share2, ShieldCheck, SlidersHorizontal, Trash2,
   Users, Wallet, Wifi, X
 } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -18,6 +18,7 @@ import { calculateCompatibility } from './utils/compatibility'
 import IdealFlatmatePage from './features/flatmates/IdealFlatmatePage'
 import AuthPage from './features/auth/AuthPage'
 import Brand from './components/Brand'
+import LandingPage from './features/landing/LandingPage'
 import ProtectedRoute, { PublicOnlyRoute } from './components/ProtectedRoute'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import AppShell from './components/layout/AppShell'
@@ -39,23 +40,6 @@ const rooms = [
 function Modal({ open,title,onClose,children }) {
   if (!open) return null
   return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={e=>e.stopPropagation()}><div className="modal-head"><h3>{title}</h3><button className="icon-btn" onClick={onClose}><X size={18}/></button></div>{children}</div></div>
-}
-
-function Landing() {
-  return <>
-    <header className="landing-nav"><Brand/><nav className="landing-links"><a href="#features">Features</a><a href="#how">How it works</a><a href="#rooms">Popular rooms</a><a href="#about">About</a></nav><div className="nav-actions"><Link className="btn btn-ghost" to="/login">Login</Link><Link className="btn btn-primary" to="/register">Get Started</Link></div></header>
-    <main>
-      <section className="hero-section">
-        <div className="hero-copy"><div className="eyebrow"><Sparkles size={14}/> Trusted by 12,000+ flatmates</div><h1>Find your perfect flatmate.<br/><span>Make every place feel like home.</span></h1><p>Discover compatible roommates, explore affordable accommodation, and manage shared living with one smart platform.</p><div className="hero-actions"><Link className="btn btn-primary btn-large" to="/flatmates">Find a Flatmate <ArrowUpRight size={18}/></Link><Link className="btn btn-secondary btn-large" to="/rooms">Explore Rooms</Link></div><div className="trust-row"><div className="avatar-stack">{flatmates.slice(0,3).map(f=><img key={f.id} src={f.image} alt=""/>)}</div><div><strong>4.9/5</strong><span> from 2,400+ happy users</span></div></div></div>
-        <div className="hero-visual"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=90" alt="Friends enjoying their shared home"/><div className="match-card"><div className="match-ring">96%</div><div><span>Compatibility match</span><strong>Aarav & You</strong></div></div><div className="floating-stat"><ShieldCheck size={20}/><div><strong>Verified profiles</strong><span>Safe & trusted</span></div></div></div>
-      </section>
-      <section className="logo-strip"><span>TRUSTED BY COMMUNITY MEMBERS AT</span><strong>Urban Company</strong><strong>airbnb</strong><strong>NestAway</strong><strong>COLIVING.CO</strong></section>
-      <section id="features" className="section"><div className="section-heading"><div><span className="section-kicker">Why Smart Flatmate</span><h2>Shared living, simplified</h2></div><p>Everything you need to find a home and keep it running smoothly.</p></div><div className="feature-grid">{[['Match with confidence','Smart compatibility based on lifestyle, routines and preferences.',Users],['Find verified homes','Browse quality spaces with clear pricing and real amenities.',Home],['Stay organised','Split expenses and track chores without awkward reminders.',ClipboardCheck]].map(([title,copy,Icon])=><article className="feature-card" key={title}><div className="feature-icon"><Icon size={22}/></div><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
-      <section id="how" className="section section-soft"><div className="section-heading"><div><span className="section-kicker">How it works</span><h2>From search to settled in</h2></div></div><div className="steps-grid">{['Tell us about you','Discover matches','Connect & move in'].map((title,i)=><article className="step" key={title}><span>0{i+1}</span><h3>{title}</h3><p>{['Set your preferences and living style.','Explore compatible people and homes.','Chat, meet and start your shared journey.'][i]}</p></article>)}</div></section>
-      <section id="rooms" className="section"><div className="section-heading"><div><span className="section-kicker">Popular accommodations</span><h2>Homes worth exploring</h2></div><Link className="text-link" to="/rooms">View all rooms <ChevronRight size={16}/></Link></div><div className="room-grid">{rooms.map(room=><RoomCard key={room.id} room={room}/>)}</div></section>
-      <section id="about" className="testimonial"><blockquote>“Smart Flatmate helped me find not just a room, but people I genuinely enjoy living with.”</blockquote><div><img src={flatmates[1].image} alt="Happy member"/><span><strong>Saanvi Rao</strong><small>Member since 2024</small></span></div></section>
-    </main><footer className="footer"><Brand light/><p>Better homes. Better housemates.</p><div><Link to="/flatmates">Find flatmates</Link><Link to="/rooms">Explore rooms</Link><Link to="/login">Login</Link></div></footer>
-  </>
 }
 
 function RoomCard({ room }) {
@@ -203,7 +187,7 @@ function Settings() {
 
 function App() {
   return <BrowserRouter><AuthProvider><Toaster position="top-right" richColors/><Routes>
-    <Route path="/" element={<Landing/>}/>
+    <Route path="/" element={<LandingPage flatmates={flatmates} rooms={rooms}/>}/>
     <Route path="/login" element={<PublicOnlyRoute><AuthPage mode="login"/></PublicOnlyRoute>}/>
     <Route path="/register" element={<PublicOnlyRoute><AuthPage mode="register"/></PublicOnlyRoute>}/>
     <Route path="/forgot-password" element={<AuthPage mode="forgot"/>}/>

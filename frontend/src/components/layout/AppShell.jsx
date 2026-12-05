@@ -12,33 +12,62 @@ import useDismiss from './useDismiss'
 import '../../styles/app-shell.css'
 import '../../styles/app-pages.css'
 
+const HOVER_OPEN_MS = 90   // small intent delay so sweeping the pointer across the bar doesn't flash menus
+const HOVER_CLOSE_MS = 180 // grace period so the pointer can travel from the button into the panel
+
 function NavMenu({ group, open, anyOpen, setOpen, pathname, role }) {
   const Icon = group.icon
   const ref = useRef(null)
   const trigger = useRef(null)
+  const openTimer = useRef(null)
+  const closeTimer = useRef(null)
+  const lastInput = useRef('mouse')
   const active = isGroupActive(pathname, group)
   const close = useCallback(refocus => { setOpen(null); if (refocus === true) trigger.current?.focus() }, [setOpen])
   useDismiss(ref, open, close)
+  useEffect(() => () => { clearTimeout(openTimer.current); clearTimeout(closeTimer.current) }, [])
 
   if (group.to) {
-    return <NavLink to={group.to} className={`sf-nav-item ${active ? 'is-active' : ''}`} onClick={() => setOpen(null)} aria-current={active ? 'page' : undefined}>
+    return <NavLink to={group.to} className={`sf-nav-item ${active ? 'is-active' : ''}`} onClick={() => setOpen(null)} aria-current={active ? 'page' : undefined}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') { clearTimeout(openTimer.current); setTimeout(() => setOpen(null), HOVER_CLOSE_MS) } }}>
       <Icon size={20} /><span>{group.label}</span>
     </NavLink>
   }
+
+  // Hover (mouse only): touch and keyboard keep click / arrow-key behaviour.
+  const onEnter = e => {
+    if (e.pointerType !== 'mouse') return
+    clearTimeout(closeTimer.current)
+    if (open) return
+    clearTimeout(openTimer.current)
+    if (anyOpen) setOpen(group.id) // moving between menus switches instantly
+    else openTimer.current = setTimeout(() => setOpen(group.id), HOVER_OPEN_MS)
+  }
+  const onLeave = e => {
+    if (e.pointerType !== 'mouse') return
+    clearTimeout(openTimer.current)
+    clearTimeout(closeTimer.current)
+    closeTimer.current = setTimeout(() => setOpen(cur => (cur === group.id ? null : cur)), HOVER_CLOSE_MS)
+  }
+  const onClick = () => {
+    clearTimeout(openTimer.current)
+    // a mouse click should never shut a menu the hover just opened; touch/keyboard toggle
+    setOpen(lastInput.current === 'mouse' ? group.id : (open ? null : group.id))
+  }
   const onTriggerKey = e => {
+    lastInput.current = 'key'
     if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(group.id); setTimeout(() => ref.current?.querySelector('[role="menuitem"]')?.focus(), 0) }
   }
-  return <div className="sf-nav-group" ref={ref}>
+  return <div className="sf-nav-group" ref={ref} onPointerEnter={onEnter} onPointerLeave={onLeave}>
     <button ref={trigger} type="button" id={`nav-${group.id}`} className={`sf-nav-item ${active ? 'is-active' : ''} ${open ? 'is-open' : ''}`}
-      aria-haspopup="menu" aria-expanded={open} aria-controls={open ? `menu-${group.id}` : undefined}
-      onClick={() => setOpen(open ? null : group.id)}
-      onMouseEnter={e => { if (anyOpen && !open && e.pointerType !== 'touch') setOpen(group.id) }}
-      onKeyDown={onTriggerKey}>
+      aria-haspopup="menu" aria-expanded={open} aria-controls={`menu-${group.id}`}
+      onPointerDown={e => { lastInput.current = e.pointerType }}
+      onClick={onClick} onKeyDown={onTriggerKey}>
       <Icon size={20} /><span>{group.label}</span><ChevronDown size={16} className="sf-chev" />
     </button>
-    {open && <div className="sf-menu" id={`menu-${group.id}`} role="menu" aria-labelledby={`nav-${group.id}`} onKeyDown={onMenuKeyDown}>
+    <div className={`sf-menu ${open ? 'is-open' : ''}`} id={`menu-${group.id}`} role="menu" aria-labelledby={`nav-${group.id}`} onKeyDown={onMenuKeyDown}>
       <MenuItems items={group.items} pathname={pathname} role={role} onNavigate={() => setOpen(null)} />
-    </div>}
+    </div>
   </div>
 }
 
@@ -57,13 +86,13 @@ function UserMenu({ user, onLogout }) {
       <span className="sf-user-name">{user?.fullName || 'Account'}</span>
       <ChevronDown size={16} className={`sf-chev ${open ? 'is-flipped' : ''}`} />
     </button>
-    {open && <div className="sf-menu sf-menu-right" role="menu" onKeyDown={onMenuKeyDown}>
+    <div className={`sf-menu sf-menu-right ${open ? 'is-open' : ''}`} role="menu" onKeyDown={onMenuKeyDown}>
       <div className="sf-menu-head"><strong>{user?.fullName || 'Account'}</strong><small>{user?.email}</small><span>{roleLabel}</span></div>
       <Link to="/profile" role="menuitem" className="sf-menu-item"><UserRound size={19} /><span>View profile</span></Link>
       <Link to="/settings" role="menuitem" className="sf-menu-item"><SettingsIcon size={19} /><span>Account settings</span></Link>
       <div className="sf-menu-divider" role="separator" />
       <button type="button" role="menuitem" className="sf-menu-item is-danger" onClick={onLogout}><LogOut size={19} /><span>Logout</span></button>
-    </div>}
+    </div>
   </div>
 }
 

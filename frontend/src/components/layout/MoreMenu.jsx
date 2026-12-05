@@ -16,6 +16,6 @@ export default function MoreMenu({ label = 'More', items }) {
     <button ref={trigger} type="button" className="sf-btn sf-btn-light" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
       {label}<ChevronDown size={16} className={open ? 'is-flipped' : ''} />
     </button>
-    {open && <div className="sf-menu sf-menu-right" role="menu" onKeyDown={onMenuKeyDown}><MenuItems items={items} role={user?.role} onNavigate={() => setOpen(false)} /></div>}
+    <div className={`sf-menu sf-menu-right ${open ? 'is-open' : ''}`} role="menu" onKeyDown={onMenuKeyDown}><MenuItems items={items} role={user?.role} onNavigate={() => setOpen(false)} /></div>
   </div>
 }
