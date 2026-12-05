@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
-import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { Toaster, toast } from 'sonner'
 import {
-  ArrowUpRight, Bath, BedDouble, Bell, Building2 as BuildingIcon, Camera, Check, CheckCircle2, ChevronDown,
+  ArrowRight, ArrowUpRight, Bath, BarChart3, BedDouble, Building2 as BuildingIcon, CalendarDays, Camera, Check, CheckCircle2, ChevronDown,
   ChevronRight, CircleDollarSign, ClipboardCheck, Clock3, Compass, Heart, Home,
-  IndianRupee, KeyRound, LogOut, Menu, MessageCircle, Pencil, Plus,
-  Search, Send, Settings as SettingsIcon, ShieldCheck, SlidersHorizontal, Sparkles, Trash2,
-  UserRound, Users, X
+  IndianRupee, KeyRound, Pencil, Plus, Bell,
+  Search, Send, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Trash2,
+  Users, Wallet, Wifi, X
 } from 'lucide-react'
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import QuestionnairePage from './features/questionnaire/QuestionnairePage'
 import ProfileNudge from './features/questionnaire/ProfileNudge'
 import RequestsPage from './features/requests/RequestsPage'
@@ -20,6 +20,8 @@ import AuthPage from './features/auth/AuthPage'
 import Brand from './components/Brand'
 import ProtectedRoute, { PublicOnlyRoute } from './components/ProtectedRoute'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import AppShell from './components/layout/AppShell'
+import MoreMenu from './components/layout/MoreMenu'
 
 const flatmates = [
   { id: 1, name: 'Aarav Mehta', age: 26, role: 'Product Designer', city: 'Bangalore', budget: 18000, score: 96, food: 'Vegetarian', sleep: 'Early bird', cleanliness: 'Very organized', work: 'Working professional', roomType: 'Shared', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=85', tags: ['Early riser', 'Vegetarian', 'Non-smoker'] },
@@ -62,21 +64,57 @@ function RoomCard({ room }) {
 }
 
 function Layout({ children }) {
-  const navigate=useNavigate();const [menu,setMenu]=useState(false);const [profile,setProfile]=useState(false)
-  const items=[[Compass,'Find Flatmates','/flatmates'],[Heart,'Saved Profiles','/saved'],[Send,'Requests','/requests'],[Home,'Find Rooms','/rooms'],[BuildingIcon,'My Listings','/listings'],[Users,'My Flat','/my-flat'],[CircleDollarSign,'Expenses','/expenses'],[ClipboardCheck,'Tasks & Chores','/tasks'],[MessageCircle,'Messages','/messages'],[Bell,'Notifications','/notifications']]
-  const {user,signOut}=useAuth();const logout=async()=>{await signOut();navigate('/login');toast.success('Logged out')}
-  return <div className="app-shell"><aside className={`sidebar ${menu?'open':''}`}><div className="sidebar-brand"><Brand/><button className="mobile-close" onClick={()=>setMenu(false)}><X size={18}/></button></div><nav>{[[Home,'Dashboard','/dashboard'],...items].map(([Icon,label,to])=><NavLink key={to} to={to} onClick={()=>setMenu(false)}><Icon size={18}/><span>{label}</span></NavLink>)}</nav><div className="sidebar-bottom"><NavLink to="/profile"><UserRound size={18}/><span>My Profile</span></NavLink><NavLink to="/settings"><SettingsIcon size={18}/><span>Settings</span></NavLink><button onClick={logout}><LogOut size={18}/><span>Logout</span></button></div></aside>{menu&&<div className="sidebar-overlay" onClick={()=>setMenu(false)}/>}<div className="app-main"><header className="topbar"><button className="mobile-menu" onClick={()=>setMenu(true)}><Menu size={20}/></button><div className="global-search"><Search size={16}/><input placeholder="Search flatmates, rooms or homes"/></div><div className="top-actions"><button className="icon-btn notification-btn" onClick={()=>navigate('/notifications')}><Bell size={18}/><span/></button><button className="profile-menu" onClick={()=>setProfile(!profile)}><img src={flatmates[0].image} alt={user?.fullName||'Profile'}/><span><strong>{user?.fullName||'Account'}</strong><small>{user?.role==='poster'?'Listing poster':'Flatmate'}</small></span><ChevronDown size={14}/></button>{profile&&<div className="profile-dropdown"><Link to="/profile" onClick={()=>setProfile(false)}>View profile</Link><Link to="/settings" onClick={()=>setProfile(false)}>Account settings</Link><button onClick={logout}>Logout</button></div>}</div></header><main className="page">{children}</main></div><nav className="mobile-bottom-nav"><NavLink to="/dashboard"><Home size={18}/><span>Home</span></NavLink><NavLink to="/flatmates"><Compass size={18}/><span>Flatmates</span></NavLink><NavLink to="/rooms"><BuildingIcon size={18}/><span>Rooms</span></NavLink><NavLink to="/messages"><MessageCircle size={18}/><span>Chats</span></NavLink><NavLink to="/profile"><UserRound size={18}/><span>Profile</span></NavLink></nav></div>
+  return <AppShell searchData={{ flatmates, rooms }}>{children}</AppShell>
 }
 
 function PageTitle({ eyebrow,title,action }) {
   return <div className="page-title"><div>{eyebrow&&<span className="section-kicker">{eyebrow}</span>}<h1>{title}</h1></div>{action}</div>
 }
 
+function FlatmateIllustration() {
+  const person = (x, skin, hair, shirt, h = 0) => <g transform={`translate(${x} ${h})`}>
+    <path d="M-30 84c0-20 13-30 30-30s30 10 30 30v6h-60z" fill={shirt}/>
+    <circle cx="0" cy="30" r="20" fill={skin}/>
+    <path d={`M-21 28c0-16 9-24 21-24s21 8 21 24c-8-8-14-11-21-11s-13 3-21 11z`} fill={hair}/>
+    <circle cx="-7" cy="33" r="1.8" fill="#2a1f4d"/><circle cx="7" cy="33" r="1.8" fill="#2a1f4d"/>
+    <path d="M-6 41q6 5 12 0" stroke="#2a1f4d" strokeWidth="1.8" fill="none" strokeLinecap="round"/>
+  </g>
+  return <svg className="dash-banner-art" viewBox="0 0 190 96" aria-hidden="true" focusable="false">
+    {person(40, '#e9a07a', '#2a1f4d', '#5744f2', 14)}
+    {person(150, '#c97d5c', '#1d1538', '#5744f2', 14)}
+    {person(95, '#f0b08a', '#2a1f4d', '#8fa8d6', 0)}
+  </svg>
+}
+
 function Dashboard() {
   const {user}=useAuth();const hour=new Date().getHours();const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';const firstName=(user?.fullName||'there').split(' ')[0]
-  const monthData=[{m:'May',v:18},{m:'Jun',v:24},{m:'Jul',v:21},{m:'Aug',v:29},{m:'Sep',v:26},{m:'Oct',v:31}]
-  const stats=[['Monthly Rent','₹18,000','Due 05 Nov',IndianRupee],['Shared Expenses','₹6,840','This month',CircleDollarSign],['Pending Payments','₹2,120','2 payments',Clock3],['Completed Tasks','8','This week',CheckCircle2]]
-  return <><PageTitle eyebrow="Monday, 4 November" title={`${greeting}, ${firstName}!`} action={<div className="quick-actions"><Link className="btn btn-secondary" to="/flatmates">Find flatmate</Link><Link className="btn btn-secondary" to="/rooms">Find room</Link><Link className="btn btn-secondary" to="/listings">List my room</Link><Link className="btn btn-primary" to="/expenses"><Plus size={16}/>Add expense</Link></div>}/><ProfileNudge/><div className="quick-action-mobile"><Link className="btn btn-secondary" to="/flatmates">Find flatmate</Link><Link className="btn btn-secondary" to="/rooms">Find room</Link><Link className="btn btn-secondary" to="/listings">List room</Link></div><div className="summary-grid">{stats.map(([label,value,note,Icon])=><article className="summary-card" key={label}><div className="summary-icon"><Icon size={19}/></div><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}</div><div className="dashboard-grid"><section className="panel"><div className="panel-head"><div><span className="section-kicker">Overview</span><h3>Spending trend</h3></div><button className="filter-btn">Last 6 months <ChevronDown size={13}/></button></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={monthData}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7"/><XAxis dataKey="m" axisLine={false} tickLine={false}/><YAxis axisLine={false} tickLine={false}/><Tooltip/><Bar dataKey="v" fill="#4f46e5" radius={[7,7,0,0]}/></BarChart></ResponsiveContainer></div></section><section className="panel"><div className="panel-head"><div><span className="section-kicker">Today</span><h3>Upcoming</h3></div></div><div className="upcoming"><div><span className="date-box">05<small>NOV</small></span><div><strong>Internet bill</strong><small>Due · ₹1,200</small></div><strong className="amount">₹600</strong></div><div><span className="date-box orange">07<small>NOV</small></span><div><strong>Monthly rent</strong><small>Due · ₹18,000</small></div><strong className="amount">₹6,000</strong></div></div></section></div><div className="dashboard-grid lower"><section className="panel"><div className="panel-head"><div><span className="section-kicker">For you</span><h3>Recommended flatmates</h3></div><Link className="text-link" to="/flatmates">View all <ChevronRight size={14}/></Link></div><div className="mini-profile-grid">{flatmates.slice(0,3).map(f=><article key={f.id}><img src={f.image} alt={f.name}/><div><strong>{f.name}</strong><small>{f.role}</small></div><span>{f.score}%</span></article>)}</div></section><section className="panel"><div className="panel-head"><div><span className="section-kicker">Household</span><h3>Pending chores</h3></div><Link className="text-link" to="/tasks">View all <ChevronRight size={14}/></Link></div><div className="task-list"><div><span className="task-dot purple"/><div><strong>Clean common kitchen</strong><small>Assigned to Aarav · Today</small></div><span className="priority">High</span></div><div><span className="task-dot amber"/><div><strong>Buy grocery supplies</strong><small>Assigned to Saanvi · Tomorrow</small></div><span className="priority medium">Medium</span></div></div></section></div></>
+  const [range,setRange]=useState('6')
+  const monthData=useMemo(()=>{const now=new Date();return [18,24,21,29,26,32].map((v,i)=>({m:new Date(now.getFullYear(),now.getMonth()-(5-i),1).toLocaleString('en-US',{month:'short'}),v}))},[])
+  const chartData=monthData.slice(-Number(range))
+  const stats=[['Monthly Rent','₹18,000',Wallet,'violet','Due 05 Nov',CalendarDays],['Shared Expenses','₹6,840',Share2,'blue','This month'],['Pending Payments','₹2,120',Clock3,'green','2 payments'],['Completed Tasks','8',CheckCircle2,'orange','This week']]
+  const upcoming=[['Internet bill','Due on 05 Nov','₹600',Wifi],['Monthly rent','Due on 07 Nov','₹6,000',Home]]
+  return <>
+    <div className="dash-head">
+      <div><h1 className="dash-greeting"><span className="dash-hello">{greeting},</span><span className="dash-name">{firstName}! <i aria-hidden="true">👋</i></span></h1><p>Here’s what’s happening with your flatmate journey.</p></div>
+      <div className="dash-actions">
+        <Link className="sf-btn sf-btn-primary" to="/flatmates"><Users size={20}/>Find Flatmates<ArrowRight size={18}/></Link>
+        <Link className="sf-btn sf-btn-light" to="/rooms"><Home size={20}/>Find a Room</Link>
+        <MoreMenu items={[{label:'List my room',to:'/listings',icon:BuildingIcon,roles:['poster','admin']},{label:'Add expense',to:'/expenses',icon:Plus}]}/>
+      </div>
+    </div>
+    <ProfileNudge/>
+    <div className="stat-grid">{stats.map(([label,value,Icon,tone,note,NoteIcon])=><article className="stat-card" key={label}><div className={`stat-icon tone-${tone}`}><Icon size={24}/></div><div><span>{label}</span><strong>{value}</strong><small>{NoteIcon&&<NoteIcon size={14}/>}{note}</small></div></article>)}</div>
+    <div className="dash-grid">
+      <section className="dash-panel"><div className="dash-panel-head"><div className="dash-title"><span className="dash-tile"><BarChart3 size={22}/></span><div><h3>Household Spending</h3><p>Monthly spending trend</p></div></div><label className="range-select"><span className="sr-only">Time range</span><select value={range} onChange={e=>setRange(e.target.value)}><option value="3">Last 3 months</option><option value="6">Last 6 months</option></select><ChevronDown size={16}/></label></div>
+        <div className="dash-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{top:26,right:6,left:-6,bottom:0}} barCategoryGap="20%"><CartesianGrid vertical={false} stroke="#ebe9fb"/><XAxis dataKey="m" axisLine={false} tickLine={false} tick={{fill:'#5b5990',fontSize:14}} dy={6}/><YAxis axisLine={false} tickLine={false} domain={[0,32]} ticks={[0,8,16,24,32]} tickFormatter={v=>v?`${v}k`:'0'} tick={{fill:'#5b5990',fontSize:14}} width={44}/><Tooltip cursor={{fill:'rgba(87,68,242,.07)'}} formatter={v=>[`₹${v},000`,'Spent']} contentStyle={{borderRadius:12,border:'1px solid #e8e6fa',boxShadow:'0 8px 24px rgba(50,40,130,.12)'}}/><Bar dataKey="v" fill="#5f4ef1" radius={[8,8,0,0]} maxBarSize={110}><LabelList dataKey="v" position="top" formatter={v=>`₹${v}k`} style={{fontWeight:700,fontSize:14,fill:'#14123a'}}/></Bar></BarChart></ResponsiveContainer></div>
+      </section>
+      <section className="dash-panel"><div className="dash-panel-head"><div className="dash-title"><span className="dash-tile"><CalendarDays size={22}/></span><h3>Upcoming Payments</h3></div><Link className="dash-link" to="/expenses">View all <ArrowRight size={16}/></Link></div>
+        <div className="pay-list">{upcoming.map(([title,due,amount,Icon])=><div key={title}><span className="dash-tile lg"><Icon size={24}/></span><div><strong>{title}</strong><small>{due}</small></div><strong className="pay-amount">{amount}</strong></div>)}</div>
+      </section>
+    </div>
+    <section className="dash-banner"><FlatmateIllustration/><div><h3>Find your perfect flatmates</h3><p>Answer a few questions and get matched with compatible people.</p></div><Link className="sf-btn sf-btn-primary" to="/find-ideal-flatmate">Start Questionnaire<ArrowRight size={18}/></Link></section>
+    <div className="dash-grid lower"><section className="dash-panel"><div className="dash-panel-head"><div className="dash-title"><span className="dash-tile"><Users size={22}/></span><div><h3>Recommended flatmates</h3><p>Picked for you</p></div></div><Link className="dash-link" to="/flatmates">View all <ArrowRight size={16}/></Link></div><div className="mini-profile-grid">{flatmates.slice(0,3).map(f=><article key={f.id}><img src={f.image} alt={f.name}/><div><strong>{f.name}</strong><small>{f.role}</small></div><span>{f.score}%</span></article>)}</div></section><section className="dash-panel"><div className="dash-panel-head"><div className="dash-title"><span className="dash-tile"><ClipboardCheck size={22}/></span><div><h3>Pending chores</h3><p>Around the house</p></div></div><Link className="dash-link" to="/tasks">View all <ArrowRight size={16}/></Link></div><div className="task-list"><div><span className="task-dot purple"/><div><strong>Clean common kitchen</strong><small>Assigned to Aarav · Today</small></div><span className="priority">High</span></div><div><span className="task-dot amber"/><div><strong>Buy grocery supplies</strong><small>Assigned to Saanvi · Tomorrow</small></div><span className="priority medium">Medium</span></div></div></section></div>
+  </>
 }
 
 function Flatmates() {
@@ -123,7 +161,7 @@ function Expenses() {
   const [splitMethod,setSplitMethod]=useState('Equal')
   const addExpense=e=>{e.preventDefault();const amount=Number(form.amount);if(!form.title||amount<=0)return toast.error('Enter a title and valid amount');setExpenses([{id:Date.now(),title:form.title,category:form.category,amount,paid:form.paid,date:new Date(form.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})},...expenses]);setOpen(false);setForm({title:'',amount:'',category:'Rent',paid:'Yash',date:'2026-11-04'});toast.success('Expense added')}
   const pie=[{name:'Rent',value:24000},{name:'Groceries',value:2800},{name:'Utilities',value:3200},{name:'Internet',value:1200}]
-  const colors=['#4f46e5','#8b5cf6','#22c55e','#f59e0b']
+  const colors=['#5744f2','#8b5cf6','#22c55e','#f59e0b']
   return <><PageTitle eyebrow="Money" title="Expense management" action={<button className="btn btn-primary" onClick={()=>setOpen(true)}><Plus size={16}/>Add expense</button>}/><div className="summary-grid"><div className="summary-card"><span>Total expenses</span><strong>₹38,420</strong><small>This month</small></div><div className="summary-card"><span>Your contribution</span><strong>₹12,600</strong><small>33% of total</small></div><div className="summary-card"><span>You owe</span><strong>₹2,120</strong><small>Across 2 people</small></div><div className="summary-card"><span>Others owe you</span><strong>₹4,480</strong><small>Ready to settle</small></div></div><div className="dashboard-grid"><section className="panel"><div className="panel-head"><h3>Category spend</h3></div><div className="chart-wrap pie"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={pie} dataKey="value" innerRadius={58} outerRadius={82} paddingAngle={3}>{pie.map((_,i)=><Cell key={i} fill={colors[i]}/>)}</Pie><Tooltip/></PieChart></ResponsiveContainer></div></section><section className="panel"><div className="panel-head"><h3>Settlements</h3></div><div className="settlement"><div><img src={flatmates[1].image} alt=""/><div><strong>Saanvi Rao</strong><small>Owes you</small></div><strong>₹1,480</strong><button onClick={()=>toast.success('Marked as paid')}>Mark paid</button></div><div><img src={flatmates[2].image} alt=""/><div><strong>Kabir Shah</strong><small>Owes you</small></div><strong>₹3,000</strong><button onClick={()=>toast.success('Marked as paid')}>Mark paid</button></div></div></section></div><section className="panel table-panel"><div className="panel-head"><h3>Expense history</h3></div><div className="table-wrap"><table><thead><tr><th>Expense</th><th>Category</th><th>Paid by</th><th>Date</th><th>Amount</th><th/></tr></thead><tbody>{expenses.map(e=><tr key={e.id}><td><strong>{e.title}</strong></td><td><span className="category-pill">{e.category}</span></td><td>{e.paid}</td><td>{e.date}</td><td><strong>₹{e.amount.toLocaleString()}</strong></td>  <td><button className="icon-btn" onClick={()=>{if(window.confirm(`Delete "${e.title}"?`)){setExpenses(expenses.filter(x=>x.id!==e.id));toast.success('Expense deleted')}}}><Trash2 size={15}/></button></td></tr>)}</tbody></table></div></section><Modal open={open} title="Add expense" onClose={()=>setOpen(false)}><form className="modal-form" onSubmit={addExpense}><label>Expense title<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="e.g. Internet bill"/></label><div className="form-grid"><label>Amount<input required type="number" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})} placeholder="0"/></label><label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Rent','Electricity','Groceries','Internet','Maintenance','Other'].map(v=><option key={v}>{v}</option>)}</select></label></div><div className="form-grid"><label>Paid by<select value={form.paid} onChange={e=>setForm({...form,paid:e.target.value})}>{['Yash','Aarav','Saanvi','Kabir'].map(v=><option key={v}>{v}</option>)}</select></label><label>Date<input type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></label></div>  <label>Split method<select value={splitMethod} onChange={e=>setSplitMethod(e.target.value)}><option>Equal</option><option>Custom amount</option><option>Percentage</option></select></label><label>Split between<div className="split-options">{flatmates.slice(0,3).map(f=><label key={f.id}><input type="checkbox" defaultChecked/>{f.name.split(' ')[0]}</label>)}</div></label><button className="btn btn-primary btn-full">Add expense</button></form></Modal></>
 }
 
